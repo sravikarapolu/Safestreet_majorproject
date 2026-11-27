@@ -1,0 +1,24 @@
+================================================================
+       SafeStreets Full Flow End-to-End Smoke Test              
+================================================================
+Backend URL: http://localhost:15030
+AI Server URL: http://127.0.0.1:15000
+Timestamp: 2026-11-27T09:03:09.495Z
+----------------------------------------------------------------
+
+[PASS] Step 1: Owner login -> Logged in as owner@safestreets.com
+[PASS] Step 2: Create admin -> Created and authenticated admin: smoke.admin.1795770190229@safestreets.com
+[PASS] Step 3: Create field worker -> Created worker SW90796 (sw90796@safestreets.com)
+[PASS] Step 4: Worker login -> Logged in as worker SW90796
+[PASS] Step 5: Analyze sample image -> Pothole, severity: MEDIUM, priority: 5
+[PASS] Step 6: Worker submits AI report -> Report saved with AI Report ID: 6b094750928a5fc27edc9c5f
+[PASS] Step 7: Admin lists AI reports -> Verified report 6b094750928a5fc27edc9c5f among 1 total AI reports
+[PASS] Step 8: Admin creates damage report from it -> Damage report created: DR-1795770194332 (ID: 6b094752928a5fc27edc9c6c)
+[PASS] Step 9: Admin assigns worker -> Assigned DR-1795770194332 to worker SW90796 (Smoke Worker 0796)
+[PASS] Step 10: Worker sets in_progress then completed -> Status transitioned: in_progress -> completed
+[PASS] Step 11: Worker uploads after-image -> Uploaded post-repair proof image
+[PASS] Step 12: Report status is Resolved -> Status: Resolved, ResolvedAt: 2026-11-27T09:03:15.174Z
+
+----------------------------------------------------------------
+SMOKE TEST RESULT: 12/12 STEPS PASSED
+================================================================

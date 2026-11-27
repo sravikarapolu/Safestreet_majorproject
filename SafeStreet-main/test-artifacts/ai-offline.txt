@@ -1,0 +1,2 @@
+HTTP 503
+{"success":false,"error":"AI service unavailable","message":"AI server is not reachable or timed out. Please check if the AI models server is running."}

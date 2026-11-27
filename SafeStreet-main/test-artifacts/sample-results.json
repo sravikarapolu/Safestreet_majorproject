@@ -1,0 +1,325 @@
+[
+  {
+    "filename": "alligator1.jpg",
+    "expectedRoad": true,
+    "count": 1,
+    "damageDetected": true,
+    "detections": [
+      {
+        "bbox": [
+          509.9837646484375,
+          224.00010681152344,
+          643.3510131835938,
+          279.4544677734375
+        ],
+        "class": "D40",
+        "classId": 3,
+        "confidence": 0.4020915627479553,
+        "damageType": "Pothole"
+      }
+    ],
+    "imageSize": [
+      768,
+      512
+    ],
+    "isRoad": true,
+    "message": "Analysis complete",
+    "primary": {
+      "class": "D40",
+      "confidence": 0.4020915627479553,
+      "damageType": "Pothole"
+    },
+    "priority": 5,
+    "roadConfidence": 0.8023961186408997,
+    "roadProbability": 0.8023961186408997,
+    "roadThreshold": 0.35,
+    "severity": "MEDIUM",
+    "severityMethod": "bounding_box_heuristic",
+    "success": true,
+    "yoloInvoked": true
+  },
+  {
+    "filename": "longitudinal1.jpg",
+    "expectedRoad": true,
+    "count": 4,
+    "damageDetected": true,
+    "detections": [
+      {
+        "bbox": [
+          72.30294799804688,
+          79.85506439208984,
+          107.8071517944336,
+          106.1729965209961
+        ],
+        "class": "D40",
+        "classId": 3,
+        "confidence": 0.5614166855812073,
+        "damageType": "Pothole"
+      },
+      {
+        "bbox": [
+          146.029541015625,
+          69.4876480102539,
+          188.65769958496094,
+          213.9515380859375
+        ],
+        "class": "D00",
+        "classId": 0,
+        "confidence": 0.43234291672706604,
+        "damageType": "Longitudinal Crack"
+      },
+      {
+        "bbox": [
+          175.232666015625,
+          351.3179931640625,
+          218.10374450683594,
+          394.6598205566406
+        ],
+        "class": "D40",
+        "classId": 3,
+        "confidence": 0.4186754822731018,
+        "damageType": "Pothole"
+      },
+      {
+        "bbox": [
+          224.11618041992188,
+          63.87654495239258,
+          267.78350830078125,
+          89.21753692626953
+        ],
+        "class": "D40",
+        "classId": 3,
+        "confidence": 0.3513363003730774,
+        "damageType": "Pothole"
+      }
+    ],
+    "imageSize": [
+      331,
+      500
+    ],
+    "isRoad": true,
+    "message": "Analysis complete",
+    "primary": {
+      "class": "D40",
+      "confidence": 0.5614166855812073,
+      "damageType": "Pothole"
+    },
+    "priority": 6,
+    "roadConfidence": 0.9288545250892639,
+    "roadProbability": 0.9288545250892639,
+    "roadThreshold": 0.35,
+    "severity": "MEDIUM",
+    "severityMethod": "bounding_box_heuristic",
+    "success": true,
+    "yoloInvoked": true
+  },
+  {
+    "filename": "nonroad1.jpeg",
+    "expectedRoad": false,
+    "count": 0,
+    "damageDetected": false,
+    "detections": [],
+    "imageSize": [
+      330,
+      220
+    ],
+    "isRoad": false,
+    "message": "Road surface not detected. Select a clear photo of the road.",
+    "primary": null,
+    "priority": null,
+    "roadConfidence": 0.9970672340132296,
+    "roadProbability": 0.0029327659867703915,
+    "roadThreshold": 0.35,
+    "severity": null,
+    "severityMethod": null,
+    "success": true,
+    "yoloInvoked": false
+  },
+  {
+    "filename": "nonroad2.jpeg",
+    "expectedRoad": false,
+    "count": 0,
+    "damageDetected": false,
+    "detections": [],
+    "imageSize": [
+      330,
+      220
+    ],
+    "isRoad": false,
+    "message": "Road surface not detected. Select a clear photo of the road.",
+    "primary": null,
+    "priority": null,
+    "roadConfidence": 0.9351412877440453,
+    "roadProbability": 0.06485871225595474,
+    "roadThreshold": 0.35,
+    "severity": null,
+    "severityMethod": null,
+    "success": true,
+    "yoloInvoked": false
+  },
+  {
+    "filename": "nonroad3.jpg",
+    "expectedRoad": false,
+    "count": 0,
+    "damageDetected": false,
+    "detections": [],
+    "imageSize": [
+      3117,
+      2078
+    ],
+    "isRoad": false,
+    "message": "Road surface not detected. Select a clear photo of the road.",
+    "primary": null,
+    "priority": null,
+    "roadConfidence": 0.9775384459644556,
+    "roadProbability": 0.022461554035544395,
+    "roadThreshold": 0.35,
+    "severity": null,
+    "severityMethod": null,
+    "success": true,
+    "yoloInvoked": false
+  },
+  {
+    "filename": "nonroad4.jpg",
+    "expectedRoad": false,
+    "count": 0,
+    "damageDetected": false,
+    "detections": [],
+    "imageSize": [
+      1500,
+      1500
+    ],
+    "isRoad": false,
+    "message": "Road surface not detected. Select a clear photo of the road.",
+    "primary": null,
+    "priority": null,
+    "roadConfidence": 0.9842138607054949,
+    "roadProbability": 0.01578613929450512,
+    "roadThreshold": 0.35,
+    "severity": null,
+    "severityMethod": null,
+    "success": true,
+    "yoloInvoked": false
+  },
+  {
+    "filename": "nonroad5.jpeg",
+    "expectedRoad": false,
+    "count": 0,
+    "damageDetected": false,
+    "detections": [],
+    "imageSize": [
+      328,
+      220
+    ],
+    "isRoad": false,
+    "message": "Road surface not detected. Select a clear photo of the road.",
+    "primary": null,
+    "priority": null,
+    "roadConfidence": 0.9815352987498045,
+    "roadProbability": 0.018464701250195503,
+    "roadThreshold": 0.35,
+    "severity": null,
+    "severityMethod": null,
+    "success": true,
+    "yoloInvoked": false
+  },
+  {
+    "filename": "pot1.jpg",
+    "expectedRoad": true,
+    "count": 0,
+    "damageDetected": false,
+    "detections": [],
+    "imageSize": [
+      782,
+      455
+    ],
+    "isRoad": false,
+    "message": "Road surface not detected. Select a clear photo of the road.",
+    "primary": null,
+    "priority": null,
+    "roadConfidence": 0.838960811495781,
+    "roadProbability": 0.16103918850421906,
+    "roadThreshold": 0.35,
+    "severity": null,
+    "severityMethod": null,
+    "success": true,
+    "yoloInvoked": false,
+    "standaloneDetector": {
+      "count": 0,
+      "damageDetected": false,
+      "detections": [],
+      "imageSize": [
+        782,
+        455
+      ],
+      "message": "Success",
+      "primary": null,
+      "priority": null,
+      "severity": null,
+      "severityMethod": null,
+      "success": true,
+      "yoloInvoked": true
+    }
+  },
+  {
+    "filename": "roadam3.jpg",
+    "expectedRoad": true,
+    "count": 0,
+    "damageDetected": false,
+    "detections": [],
+    "imageSize": [
+      1000,
+      571
+    ],
+    "isRoad": true,
+    "message": "No road damage detected",
+    "primary": null,
+    "priority": null,
+    "roadConfidence": 0.8890992403030396,
+    "roadProbability": 0.8890992403030396,
+    "roadThreshold": 0.35,
+    "severity": null,
+    "severityMethod": null,
+    "success": true,
+    "yoloInvoked": true
+  },
+  {
+    "filename": "roaddam2.jpg",
+    "expectedRoad": true,
+    "count": 1,
+    "damageDetected": true,
+    "detections": [
+      {
+        "bbox": [
+          267.89971923828125,
+          270.02484130859375,
+          312.31378173828125,
+          356.80059814453125
+        ],
+        "class": "D00",
+        "classId": 0,
+        "confidence": 0.5183951258659363,
+        "damageType": "Longitudinal Crack"
+      }
+    ],
+    "imageSize": [
+      640,
+      360
+    ],
+    "isRoad": true,
+    "message": "Analysis complete",
+    "primary": {
+      "class": "D00",
+      "confidence": 0.5183951258659363,
+      "damageType": "Longitudinal Crack"
+    },
+    "priority": 3,
+    "roadConfidence": 0.9664813876152039,
+    "roadProbability": 0.9664813876152039,
+    "roadThreshold": 0.35,
+    "severity": "LOW",
+    "severityMethod": "bounding_box_heuristic",
+    "success": true,
+    "yoloInvoked": true
+  }
+]

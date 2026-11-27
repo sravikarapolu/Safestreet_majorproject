@@ -1,0 +1,13 @@
+/.npm-cache/
+/.safestreet-mongo/
+/persistent_cache.json
+**/.local-run/
+**/.qa-mongo*/
+**/.mongo-data/
+**/.env
+**/.env.local
+**/.venv/
+**/node_modules/
+*.pt
+*.pth
+*.onnx

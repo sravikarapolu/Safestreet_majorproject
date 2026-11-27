@@ -1,0 +1,5 @@
+corrupt: HTTP 400
+oversized: HTTP 413
+unsupported GIF: HTTP 415
+unavailable road_classifier: HTTP 503
+unavailable yolo: HTTP 503

@@ -1,0 +1,1 @@
+Both startup loads reported unavailable. Analyze and standalone detection returned HTTP 503.

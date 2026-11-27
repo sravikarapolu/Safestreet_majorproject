@@ -1,0 +1,14 @@
+.DS_Store
+*.env
+.env
+.mongodb_data/
+.vscode/
+mcp.json
+
+.mongo-data/
+.qa-mongo*/
+.venv/
+*.pt
+*.pth
+*.onnx
+test-artifacts/*.log

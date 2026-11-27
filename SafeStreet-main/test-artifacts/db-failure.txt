@@ -1,0 +1,3 @@
+⚠️ WARNING: GEMINI_API_KEY is not set. Gemini AI features will use fallback modes.
+🚀 Server running on port 15031
+❌ MongoDB connection error: connect ECONNREFUSED 127.0.0.1:27039
