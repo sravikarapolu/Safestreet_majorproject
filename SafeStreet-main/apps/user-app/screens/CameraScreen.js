@@ -25,6 +25,7 @@ import {
   useTheme,
   IconButton,
   Chip,
+  TextInput,
   ActivityIndicator as PaperActivityIndicator
 } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -36,6 +37,8 @@ import { submitAiReport } from '../utils/reports';
 // Road validation now uses the AI server
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+
+const manualPriorities = { LOW: 3, MEDIUM: 5, HIGH: 8 };
 
 const CameraScreen = ({ navigation }) => {
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
@@ -54,6 +57,8 @@ const CameraScreen = ({ navigation }) => {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisError, setAnalysisError] = useState(null);
   const [showAnnotatedImage, setShowAnnotatedImage] = useState(false);
+  const [manualDamageType, setManualDamageType] = useState('');
+  const [manualSeverity, setManualSeverity] = useState(null);
   
   // Road classification states
   const [roadValidation, setRoadValidation] = useState(null);
@@ -256,13 +261,20 @@ const CameraScreen = ({ navigation }) => {
         isValid: isRoad,
         roadProbability: serverResult.roadProbability,
         damageDetected: serverResult.damageDetected,
+        suggestion: serverResult.damageSuggestion,
+        reportPhoto: isRoad && !serverResult.damageDetected ? serverResult.annotated_image : null,
         message: isRoad
           ? serverResult.damageDetected
             ? 'Road surface detected'
-            : 'Road detected. YOLO found no boxes above its confidence cutoff.'
+            : 'Road detected. YOLO found no boxes above its confidence cutoff. You can still submit this photo with your own assessment.'
           : 'The road classifier did not recognize this photo as a road. It can miss clear close-ups. Try a wider photo that includes the damage and more of the surrounding road.',
       };
       setRoadValidation(roadValidationData);
+      const suggestion = serverResult.damageSuggestion;
+      if (isRoad && !serverResult.damageDetected && suggestion) {
+        setManualDamageType(suggestion.damageType);
+        setManualSeverity(suggestion.severity);
+      }
 
       if (!isRoad || !serverResult.damageDetected) return;
 
@@ -430,6 +442,8 @@ const CameraScreen = ({ navigation }) => {
 
   const retakePicture = () => {
     // Clear image and analysis data
+    setManualDamageType('');
+    setManualSeverity(null);
     setCapturedImage(null);
     setAiAnalysis(null);
     setIsAnalyzing(false);
@@ -450,12 +464,21 @@ const CameraScreen = ({ navigation }) => {
     }
   };
 
+  const canAssessManually = roadValidation?.isValid && !roadValidation.damageDetected;
+  const manualReportReady = canAssessManually && manualDamageType.trim() && manualSeverity;
+
   const submitReport = async () => {
-    if (isSubmitting || isAnalyzing || !aiAnalysis || !location || !fieldWorker) return;
+    if (isSubmitting || isAnalyzing || (!aiAnalysis && !manualReportReady) || !location || !fieldWorker) return;
 
     setIsSubmitting(true);
     try {
-      const { damageClass, damageType, severity, priority, annotatedImage } = aiAnalysis.classification;
+      const { damageClass, damageType, severity, priority, annotatedImage } = aiAnalysis?.classification || {
+        damageClass: 'MANUAL',
+        damageType: manualDamageType.trim(),
+        severity: manualSeverity,
+        priority: manualPriorities[manualSeverity],
+        annotatedImage: roadValidation.reportPhoto,
+      };
       const report = await submitAiReport({
         predictionClass: damageClass,
         damageType,
@@ -468,7 +491,7 @@ const CameraScreen = ({ navigation }) => {
           }),
           address: location.addressDetails?.formattedAddress || locationAddress,
         },
-        yoloResults: { detections: aiAnalysis.detections },
+        yoloResults: { detections: aiAnalysis?.detections || [] },
       });
       if (!report?._id && !report?.id) throw new Error('The server did not confirm the report.');
 
@@ -550,6 +573,7 @@ const CameraScreen = ({ navigation }) => {
             style={styles.contentContainer}
             contentContainerStyle={styles.scrollContentContainer}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
           >
             <Animatable.View animation="fadeInUp" delay={200}>
               <Surface style={[styles.imageCard, { backgroundColor: theme.colors.surface }]} elevation={4}>
@@ -786,6 +810,41 @@ const CameraScreen = ({ navigation }) => {
                     </Text>
                   </View>
                 </Surface>
+              ) : canAssessManually ? (
+                <Surface style={[styles.aiAnalysisCard, { backgroundColor: theme.colors.surface }]} elevation={2}>
+                  <View style={styles.aiAnalysisHeader}>
+                    <Text style={[styles.aiAnalysisTitle, { color: theme.colors.text }]}>
+                      Manual damage assessment
+                    </Text>
+                  </View>
+                  <View style={styles.aiResultsContainer}>
+                    {roadValidation.suggestion && (
+                      <Text style={[styles.aiSummaryText, { color: theme.colors.text }]}>
+                        Possible {roadValidation.suggestion.damageType} ({Math.round(roadValidation.suggestion.confidence * 100)}% detector confidence), estimated {roadValidation.suggestion.severity.toLowerCase()} severity. Review or edit before submitting.
+                      </Text>
+                    )}
+                    <TextInput
+                      mode="outlined"
+                      label="Damage type"
+                      placeholder="Pothole, crack, or other visible damage"
+                      value={manualDamageType}
+                      onChangeText={setManualDamageType}
+                      maxLength={80}
+                    />
+                    <Text style={[styles.aiSummaryText, { color: theme.colors.text }]}>Your severity estimate</Text>
+                    <View style={styles.damageChipsContainer}>
+                      {Object.keys(manualPriorities).map(severity => (
+                        <Chip
+                          key={severity}
+                          selected={manualSeverity === severity}
+                          onPress={() => setManualSeverity(severity)}
+                        >
+                          {severity}
+                        </Chip>
+                      ))}
+                    </View>
+                  </View>
+                </Surface>
               ) : analysisError ? (
                 <Surface style={[styles.aiAnalysisCard, { backgroundColor: theme.colors.surface }]} elevation={2}>
                   <View style={styles.aiAnalysisHeader}>
@@ -837,11 +896,11 @@ const CameraScreen = ({ navigation }) => {
                   onPress={submitReport}
                   style={[styles.submitButton, { backgroundColor: theme.colors.primary }]}
                   loading={isSubmitting}
-                  disabled={isSubmitting || fetchingLocation || !location || isAnalyzing || !aiAnalysis}
+                  disabled={isSubmitting || fetchingLocation || !location || isAnalyzing || (!aiAnalysis && !manualReportReady)}
                   icon="send"
                   contentStyle={styles.buttonContent}
                 >
-                  {isValidatingRoad ? 'Validating...' : isAnalyzing ? 'Analyzing...' : 'Submit Report'}
+                  {isValidatingRoad ? 'Validating...' : isAnalyzing ? 'Analyzing...' : canAssessManually ? 'Confirm & Submit' : 'Submit Report'}
                 </Button>
               </View>
             </Animatable.View>

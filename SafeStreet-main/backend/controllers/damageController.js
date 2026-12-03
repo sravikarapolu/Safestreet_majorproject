@@ -413,13 +413,15 @@ const createFromAiReport = async (req, res) => {
       });
     }
 
+    const completed = req.body.status === "Completed";
+
     // Generate a report ID
     const reportId = 'DR-' + Date.now();
 
     // Fetch AI report to get the annotated image
     console.log('Finding AI Report with ID:', aiReportId);
     
-    const aiReport = await AiReport.findById(aiReportId).populate('imageId');
+    const aiReport = await AiReport.findOne({ _id: aiReportId, tenant: req.tenantId }).populate('imageId');
     
     if (!aiReport) {
       console.error('AI Report not found with ID:', aiReportId);
@@ -437,6 +439,16 @@ const createFromAiReport = async (req, res) => {
       imageLength: aiReport.annotatedImageBase64 ? aiReport.annotatedImageBase64.length : 0
     });
     
+    const existing = await DamageReport.findOne({ tenant: req.tenantId, aiReportId });
+    if (existing) {
+      if (!completed) return res.status(409).json({ message: 'This submission already has a repair report' });
+      existing.status = 'Completed';
+      existing.repairStatus = 'completed';
+      existing.resolvedAt ??= new Date();
+      await existing.save();
+      return res.json({ success: true, report: { id: existing._id, status: existing.status } });
+    }
+
     // Generate a summary using AI if description is missing
     let finalDescription = description;
     if (!description || description.trim() === '') {
@@ -468,7 +480,9 @@ const createFromAiReport = async (req, res) => {
       action: action || 'Pending Review',
       description: finalDescription,
       reporter,
-      status: 'Pending',
+      status: completed ? 'Completed' : 'Pending',
+      repairStatus: completed ? 'completed' : 'pending',
+      resolvedAt: completed ? new Date() : undefined,
       assignedTo: null,
       aiReportId: aiReportId
     });

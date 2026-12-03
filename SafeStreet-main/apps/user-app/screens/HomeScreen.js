@@ -143,7 +143,10 @@ const HomeScreen = ({ navigation }) => {
     
     // Get field worker's reports
     fetchFieldWorkerReports();
-  }, [fieldWorker]);
+    return navigation.addListener('focus', () => {
+      if (fieldWorker) loadDashboardData();
+    });
+  }, [fieldWorker, navigation]);
 
   // Update notifications when reports change
   useEffect(() => {

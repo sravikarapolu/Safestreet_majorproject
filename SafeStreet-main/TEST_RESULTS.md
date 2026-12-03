@@ -38,3 +38,13 @@ Compared 640, 960, and 1280 pixel inference with the same best.pt checkpoint, co
 ## Checkpoint and augmentation comparison
 
 Compared best.pt with a horizontal flip at 640 and 960 pixels and Ultralytics augmented inference at 640. Also ran last.pt at 640 on all ten original images and the user's 538 × 360 pothole photo. All runs used the existing confidence cutoff of 0.30 and NMS IoU of 0.50. Augmentation added incorrect detections to a non-road interior and missed the large pothole on the 538 × 360 photo. Flipped candidates on that photo did not reliably cover the visible pothole. Two larger-scale candidates on roadam3.jpg agreed on a region that visual inspection showed was beside the main damage. Last.pt produced a D40 candidate at 47% on the right edge of the user's 538 × 360 pothole photo, with coordinates approximately [372, 178, 515, 300]. It still produced zero boxes for pot1.jpg and roadam3.jpg and detected a pothole in an interior image when tested directly. None of the alternatives was adopted. These samples have scene labels and visual review only. A representative set with ground-truth damage boxes is needed to measure precision, recall and localization of a replacement configuration.
+
+## Accepted road with no detection
+
+The live model accepted roadam3.jpg and returned zero boxes. A report with an explicit worker-entered type and severity was saved in an isolated MongoDB database with predictionClass MANUAL and zero YOLO detections. The admin report API returned that submission and its manual classification. The model's thresholds and severity heuristic were unchanged.
+
+## Report counts, completion, and low-confidence suggestions
+
+The live worker dashboard and report list agreed on 2 reports, with 2 pending and 0 completed. An isolated admin completion test confirmed pending decreased by one, completed increased by one, and the total stayed the same. The linked repair appeared in the worker's Completed tasks. Repeating the same completion request did not create a second repair in the sequential test.
+
+An accepted road photo can receive an editable candidate from the existing YOLO model between 10% and 30% confidence. The top low-confidence candidate on the supplied 538 × 360 pothole photo was a longitudinal crack at 15.7%, which is incorrect for the main damage. Suggestions require worker review and are not counted as detected boxes. The regular detection cutoff remains 30%.

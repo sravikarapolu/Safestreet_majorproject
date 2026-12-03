@@ -11,12 +11,14 @@ import {
   TableHead,
   TableRow,
   Chip,
+  Button,
+  Alert,
   Skeleton,
   Paper
 } from '@mui/material';
 import { formatLocation } from '../../utils/formatters';
 
-const RecentReports = memo(({ reports = [], loading }) => {
+const RecentReports = memo(({ reports = [], loading, onComplete, completingReport, completionError }) => {
   // Helper function to get color based on severity
   const getSeverityColor = (severity) => {
     switch(severity?.toUpperCase()) {
@@ -70,6 +72,7 @@ const RecentReports = memo(({ reports = [], loading }) => {
         }}
       />
       <CardContent sx={{ pt: 2, pb: 1, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+        {completionError && <Alert severity="error">{completionError}</Alert>}
         <TableContainer component={Paper} elevation={0} sx={{ 
           flexGrow: 1, 
           borderRadius: 2,
@@ -83,6 +86,7 @@ const RecentReports = memo(({ reports = [], loading }) => {
                 <TableCell>Date</TableCell>
                 <TableCell>Severity</TableCell>
                 <TableCell>Status</TableCell>
+                {onComplete && <TableCell>Action</TableCell>}
               </TableRow>
             </TableHead>
             <TableBody>
@@ -98,7 +102,7 @@ const RecentReports = memo(({ reports = [], loading }) => {
                 ))
               ) : reports.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} align="center">
+                  <TableCell colSpan={onComplete ? 6 : 5} align="center">
                     <Typography variant="body2" color="text.secondary" sx={{ py: 3 }}>
                       No reports found
                     </Typography>
@@ -124,6 +128,15 @@ const RecentReports = memo(({ reports = [], loading }) => {
                         color={getStatusColor(report.status)}
                       />
                     </TableCell>
+                    {onComplete && (
+                      <TableCell>
+                        {!['Completed', 'Resolved', 'Rejected', 'Cancelled'].includes(report.status) && (
+                          <Button size="small" disabled={Boolean(completingReport)} onClick={() => onComplete(report)}>
+                            {completingReport === report.id ? 'Saving…' : 'Mark complete'}
+                          </Button>
+                        )}
+                      </TableCell>
+                    )}
                   </TableRow>
                 ))
               )}

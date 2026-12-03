@@ -202,30 +202,32 @@ const getFieldWorkerDashboard = async (req, res) => {
     } = req.query;
     
     // Build query
-    const query = { assignedTo: fieldWorkerId };
+    const tenant = req.fieldWorker.tenant;
+    const submissions = await AiReport.find({ tenant, submittedBy: fieldWorkerId })
+      .select('damageType severity priority location createdAt').lean();
+    const submissionIds = new Set(submissions.map(report => String(report._id)));
+    const query = {
+      tenant,
+      $or: [{ assignedTo: fieldWorkerId }, { aiReportId: { $in: [...submissionIds] } }],
+    };
     
-    // Add filters if provided
-    if (startDate && endDate) {
-      query.createdAt = { 
-        $gte: new Date(startDate), 
-        $lte: new Date(endDate) 
-      };
+    const repairs = await DamageReport.find(query).select(withoutImages).sort({ createdAt: -1 }).lean();
+    const linked = new Map();
+    for (const repair of repairs) {
+      const key = String(repair.aiReportId);
+      if (submissionIds.has(key) && !linked.has(key)) linked.set(key, workerReport(repair, fieldWorkerId));
     }
-    
-    if (damageType) {
-      query.damageType = damageType;
-    }
-    
-    if (priority) {
-      query.priority = priority;
-    }
-    
-    if (status) {
-      query.repairStatus = status;
-    }
-    
-    // Get field worker's assigned reports
-    const reports = await DamageReport.find(query);
+    const reports = [
+      ...repairs.filter(repair => !submissionIds.has(String(repair.aiReportId)))
+        .map(repair => workerReport(repair, fieldWorkerId)),
+      ...submissions.map(report => submittedReport(report, linked.get(String(report._id)))),
+    ].filter(report =>
+      (!damageType || report.damageType === damageType) &&
+      (!priority || String(report.priority).toLowerCase() === String(priority).toLowerCase()) &&
+      (!status || report.repairStatus === status) &&
+      (!startDate || new Date(report.createdAt) >= new Date(startDate)) &&
+      (!endDate || new Date(report.createdAt) <= new Date(endDate))
+    );
 
     // Calculate statistics
     const now = new Date();
@@ -234,24 +236,25 @@ const getFieldWorkerDashboard = async (req, res) => {
     
     // Enhanced stats with more metrics
     const stats = {
-      totalAssigned: reports.length,
+      totalReports: reports.length,
+      totalAssigned: repairs.filter(report => String(report.assignedTo) === String(fieldWorkerId)).length,
       reportsThisWeek: reports.filter(r => 
-        new Date(r.assignedAt) >= oneWeekAgo
+        new Date(r.createdAt) >= oneWeekAgo
       ).length,
       reportsThisMonth: reports.filter(r => 
-        new Date(r.assignedAt) >= oneMonthAgo
+        new Date(r.createdAt) >= oneMonthAgo
       ).length,
       repairsCompleted: reports.filter(r => 
         r.repairStatus === 'completed'
       ).length,
       pendingIssues: reports.filter(r => 
-        r.repairStatus === 'pending' || r.repairStatus === 'in_progress'
+        !['completed', 'cancelled'].includes(r.repairStatus)
       ).length,
       highPriorityIssues: reports.filter(r => 
-        r.priority === 'High'
+        String(r.priority).toLowerCase() === 'high' || Number(r.priority) >= 8
       ).length,
       completionRate: reports.length > 0 ? 
-        reports.filter(r => r.repairStatus === 'completed').length / reports.length : 0,
+        Math.round(100 * reports.filter(r => r.repairStatus === 'completed').length / reports.length) : 0,
       averageCompletionTime: calculateAverageCompletionTime(reports),
       byDamageType: calculateDamageTypeCounts(reports),
       byStatus: calculateStatusCounts(reports),
@@ -259,7 +262,7 @@ const getFieldWorkerDashboard = async (req, res) => {
 
     // Get recent reports for notifications, sorted by assigned date
     const recentReports = reports
-      .sort((a, b) => new Date(b.assignedAt) - new Date(a.assignedAt))
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
       .slice(0, 5);
     
     // Get urgent reports that need attention (high priority or overdue)

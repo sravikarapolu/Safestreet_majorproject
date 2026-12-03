@@ -13,10 +13,10 @@ const StatsComponent = ({ cityStats }) => {
       <ModernCard style={styles.cityStatsCard} elevation="medium">
         <View style={styles.cityStatsHeader}>
           <Text style={[styles.cityStatsTitle, { color: theme.colors.text }]}>
-            City Statistics
+            Report Statistics
           </Text>
           <Text style={[styles.cityStatsSubtitle, { color: theme.colors.textSecondary }]}>
-            Weekly Performance
+            Your reports and repairs
           </Text>
         </View>
         
@@ -29,10 +29,10 @@ const StatsComponent = ({ cityStats }) => {
               <MaterialCommunityIcons name="chart-line" size={18} color={theme.colors.info} />
             </View>
             <Text style={[styles.statValue, { color: theme.colors.text }]}>
-              {cityStats.reportsThisWeek}
+              {cityStats.totalReports ?? 0}
             </Text>
             <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-              New Reports
+              Total Reports
             </Text>
           </View>
           

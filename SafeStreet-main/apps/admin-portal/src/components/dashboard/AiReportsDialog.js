@@ -65,7 +65,7 @@ const AiReportsDialog = ({
       }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
-            AI Generated Reports
+            Submitted Damage Reports
           </Typography>
         </Box>
         <IconButton 
@@ -143,7 +143,7 @@ const AiReportsDialog = ({
                       )}
                       <Box sx={{ mt: 0.5 }}>
                         <Chip
-                          label={`Estimated severity: ${report.severity}`}
+                          label={`${report.predictionClass === 'MANUAL' ? 'Worker-rated severity' : 'Estimated severity'}: ${report.severity}`}
                           color={getSeverityColor(report.severity)}
                           size="small"
                           sx={{ height: '20px', '& .MuiChip-label': { px: 0.8, fontSize: '0.7rem' } }}

@@ -67,6 +67,8 @@ const Dashboard = () => {
   const [aiReports, setAiReports] = useState([]);
   const [aiReportsLoading, setAiReportsLoading] = useState(false);
   const [aiReportsError, setAiReportsError] = useState(null);
+  const [completingReport, setCompletingReport] = useState(null);
+  const [completionError, setCompletionError] = useState(null);
   const [aiReportsOpen, setAiReportsOpen] = useState(false);
   const [selectedAiReport, setSelectedAiReport] = useState(null);
   
@@ -102,7 +104,7 @@ const Dashboard = () => {
       console.log('Reports data fetched:', reportsData.length || 0, 'reports');
       
       const totalReports = reportsData.length || 0;
-      const pendingRepairs = reportsData.filter(r => r.status === 'Pending').length;
+      const pendingRepairs = reportsData.filter(r => !['Completed', 'Resolved', 'Rejected', 'Cancelled'].includes(r.status) && !['completed', 'cancelled'].includes(r.repairStatus)).length;
       const completedRepairs = reportsData.filter(r => ['Completed', 'Resolved'].includes(r.status) || r.repairStatus === 'completed').length;
       const criticalDamages = reportsData.filter(r => r.severity === 'HIGH' || r.severity === 'Critical').length;
       
@@ -119,7 +121,7 @@ const Dashboard = () => {
           severity: report.severity,
           location: report.location || { address: 'Location not available' }, // Ensure location is an object
           timestamp: new Date(report.createdAt).toLocaleDateString(),
-          status: report.status
+          status: ['Completed', 'Resolved'].includes(report.status) || report.repairStatus === 'completed' ? 'Completed' : report.status
         }));
       }
       
@@ -333,8 +335,8 @@ const Dashboard = () => {
     const aiActivity = aiReports.map(report => ({
       id: report.id,
       type: 'ai-report',
-      title: `AI Report: ${report.damageType}`,
-      description: `Predicted damage type: ${report.damageType}, Severity: ${report.severity}`,
+      title: `${report.predictionClass === 'MANUAL' ? 'Manual report' : 'AI Report'}: ${report.damageType}`,
+      description: `${report.predictionClass === 'MANUAL' ? 'Worker-rated' : 'Estimated'} severity: ${report.severity}`,
       time: new Date(report.createdAt).toLocaleTimeString(),
       severity: report.severity,
       location: typeof report.location === 'object' 
@@ -364,6 +366,35 @@ const Dashboard = () => {
 
   const reviewedIds = new Set(dashboardData.reviewedAiReportIds || []);
   const awaitingReview = aiReports.filter(report => !reviewedIds.has(report.id));
+  const markReportComplete = async (row) => {
+    setCompletingReport(row.id);
+    setCompletionError(null);
+    try {
+      const submission = awaitingReview.find(report => report.id === row.id);
+      if (submission) {
+        const location = submission.location?.address || formatLocation(submission.location) || 'Location unavailable';
+        await api.post(`${API_ENDPOINTS.DAMAGE_REPORTS}/reports/create-from-ai`, {
+          aiReportId: submission.id,
+          region: 'Unspecified',
+          location,
+          damageType: submission.damageType,
+          severity: submission.severity,
+          priority: String(submission.priority),
+          reporter: user?.email || 'Administrator',
+          description: 'Completion confirmed by an administrator.',
+          status: 'Completed',
+        });
+      } else {
+        await api.patch(`${API_ENDPOINTS.DAMAGE_REPORTS}/reports/${row.id}/status`, { status: 'Completed' });
+      }
+      await Promise.all([fetchDashboardData(), fetchAiReports()]);
+    } catch (error) {
+      setCompletionError(error.message || 'Could not complete the report.');
+    } finally {
+      setCompletingReport(null);
+    }
+  };
+
   const recentReports = [
     ...dashboardData.recentReports,
     ...awaitingReview.map(report => ({
@@ -480,7 +511,7 @@ const Dashboard = () => {
             <Stack direction="row" spacing={2}>
               <Tooltip title="Refresh Dashboard">
                 <IconButton 
-                  onClick={fetchDashboardData}
+                  onClick={() => Promise.all([fetchDashboardData(), fetchAiReports()])}
                   disabled={loading}
                   sx={{
                     background: 'linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%)',
@@ -533,7 +564,7 @@ const Dashboard = () => {
           <StatCard
             icon={<BuildIcon />}
             title="Pending Repairs"
-            value={dashboardData.pendingRepairs}
+            value={dashboardData.pendingRepairs + awaitingReview.length}
             change={-8}
             color="warning"
             loading={loading}
@@ -566,7 +597,13 @@ const Dashboard = () => {
       {/* Main Content Grid */}
       <Grid container spacing={3}>
         <Grid item xs={12} lg={8}>
-          <RecentReports reports={recentReports} loading={loading} />
+          <RecentReports
+            reports={recentReports}
+            loading={loading}
+            completingReport={completingReport}
+            completionError={completionError}
+            onComplete={markReportComplete}
+          />
         </Grid>
 
         <Grid item xs={12} lg={4}>

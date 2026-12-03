@@ -1,5 +1,5 @@
 import { getValidAuthToken } from './auth';
-import { API_BASE_URL } from '../config';
+import { getBaseUrl } from '../config';
 
 export const getDashboardData = async (filters = {}) => {
   try {
@@ -17,7 +17,7 @@ export const getDashboardData = async (filters = {}) => {
       }
     });
 
-    const url = `${API_BASE_URL}/fieldworker/damage/dashboard${
+    const url = `${await getBaseUrl()}/fieldworker/damage/dashboard${
       queryParams.toString() ? `?${queryParams.toString()}` : ''
     }`;
 
@@ -58,7 +58,7 @@ export const getFilteredReports = async (filters = {}) => {
       }
     });
 
-    const url = `${API_BASE_URL}/fieldworker/damage/reports/filtered${
+    const url = `${await getBaseUrl()}/fieldworker/damage/reports/filtered${
       queryParams.toString() ? `?${queryParams.toString()}` : ''
     }`;
 
@@ -92,7 +92,7 @@ export const getTaskAnalytics = async () => {
       throw new Error('No valid auth token found');
     }
 
-    const response = await fetch(`${API_BASE_URL}/fieldworker/damage/task-analytics`, {
+    const response = await fetch(`${await getBaseUrl()}/fieldworker/damage/task-analytics`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -121,7 +121,7 @@ export const getWeeklyReportStats = async () => {
       throw new Error('No valid auth token found');
     }
 
-    const response = await fetch(`${API_BASE_URL}/fieldworker/damage/weekly-stats`, {
+    const response = await fetch(`${await getBaseUrl()}/fieldworker/damage/weekly-stats`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -150,7 +150,7 @@ export const getWeatherInfo = async (coordinates) => {
       throw new Error('No valid auth token found');
     }
 
-    const url = `${API_BASE_URL}/fieldworker/weather?lat=${coordinates.latitude}&lon=${coordinates.longitude}`;
+    const url = `${await getBaseUrl()}/fieldworker/weather?lat=${coordinates.latitude}&lon=${coordinates.longitude}`;
     console.log('Fetching weather from:', url);
 
     const response = await fetch(url, {
@@ -185,7 +185,7 @@ export const getReportStatusSummary = async (period = 'week') => {
       throw new Error('No valid auth token found');
     }
 
-    const url = `${API_BASE_URL}/fieldworker/damage/status-summary?period=${period}`;
+    const url = `${await getBaseUrl()}/fieldworker/damage/status-summary?period=${period}`;
 
     const response = await fetch(url, {
       method: 'GET',
@@ -217,7 +217,7 @@ export const getNearbyReports = async (coordinates, radius = 5) => {
       throw new Error('No valid auth token found');
     }
 
-    const url = `${API_BASE_URL}/fieldworker/damage/nearby?lat=${coordinates.latitude}&lon=${coordinates.longitude}&radius=${radius}`;
+    const url = `${await getBaseUrl()}/fieldworker/damage/nearby?lat=${coordinates.latitude}&lon=${coordinates.longitude}&radius=${radius}`;
     console.log('Fetching nearby reports from:', url);
 
     const response = await fetch(url, {
@@ -253,7 +253,7 @@ export const markNotificationAsRead = async (notificationId) => {
       throw new Error('No valid auth token found');
     }
 
-    const response = await fetch(`${API_BASE_URL}/fieldworker/notifications/${notificationId}/read`, {
+    const response = await fetch(`${await getBaseUrl()}/fieldworker/notifications/${notificationId}/read`, {
       method: 'PATCH',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -284,8 +284,8 @@ export const getNotifications = async (unreadOnly = false) => {
     }
 
     const url = unreadOnly 
-      ? `${API_BASE_URL}/fieldworker/notifications?unreadOnly=true` 
-      : `${API_BASE_URL}/fieldworker/notifications`;
+      ? `${await getBaseUrl()}/fieldworker/notifications?unreadOnly=true`
+      : `${await getBaseUrl()}/fieldworker/notifications`;
 
     const response = await fetch(url, {
       method: 'GET',
@@ -317,7 +317,7 @@ export const getFieldWorkerReportsByID = async (fieldWorkerId) => {
       throw new Error('No valid auth token found');
     }
 
-    const url = `${API_BASE_URL}/fieldworker/damage/reports?fieldWorkerId=${fieldWorkerId}`;
+    const url = `${await getBaseUrl()}/fieldworker/damage/reports?fieldWorkerId=${fieldWorkerId}`;
     console.log('Fetching field worker reports from:', url);
 
     const response = await fetch(url, {
@@ -362,7 +362,7 @@ export const getAiReports = async (filters = {}) => {
     });
 
     // Try to fetch from AI reports endpoint first
-    let url = `${API_BASE_URL}/fieldworker/damage/ai-reports${
+    let url = `${await getBaseUrl()}/fieldworker/damage/ai-reports${
       queryParams.toString() ? `?${queryParams.toString()}` : ''
     }`;
 

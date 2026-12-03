@@ -216,14 +216,19 @@ def classify(image):
     return create_success_response({**result, "confidence": result["roadConfidence"]})
 
 
-def detect(image):
+def detect(image, include_suggestion=False):
     detector = model_manager.get_model("yolo")
     if detector is None:
         return create_error_response("Damage detector unavailable", 503)
-    result = detector(image)
+    result = detector(image, include_suggestion=include_suggestion)
     detections, primary, severity, priority = assess_damage(result["detections"], *image.size)
+    candidate = result.pop("suggestion")
+    suggestion = None
+    if candidate:
+        _, choice, estimate, _ = assess_damage([candidate], *image.size)
+        suggestion = {**choice, "severity": estimate, "severityMethod": "bounding_box_heuristic"}
     return {
-        **result, "detections": detections, "primary": primary,
+        **result, "damageSuggestion": suggestion, "detections": detections, "primary": primary,
         "damageDetected": bool(detections), "yoloInvoked": True,
         "imageSize": list(image.size),
         "severity": severity if detections else None,
@@ -308,7 +313,7 @@ def handle_analyze_endpoint():
                 "priority": None, "severityMethod": None, "annotated_image": None,
                 "imageSize": list(image.size),
             }, "Road surface not detected. Select a clear photo of the road.")
-        result = detect(image)
+        result = detect(image, include_suggestion=True)
         if not isinstance(result, dict):
             return result
         message = "Analysis complete" if result["damageDetected"] else "No road damage detected"
